@@ -14,37 +14,45 @@ import 'package:asteroid_racers/src/screens/splash_screen.dart';
 void
 main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await windowManager.ensureInitialized();
+
+  final bool isDesktop =
+      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+
+  if (isDesktop) {
+    await windowManager.ensureInitialized();
+  }
 
   await Supabase.initialize(
-    url: 'https://fcdprrtceprwmwdssqyp.supabase.co', // Your local API URL
-    anonKey: 'sb_publishable_ya7FmopbUqsvwH7nMPp13Q_-Bx2Kqrs',
+    url: 'https://fcdprrtceprwmwdssqyp.supabase.co',
+    publishableKey: 'sb_publishable_ya7FmopbUqsvwH7nMPp13Q_-Bx2Kqrs',
   );
 
   await SubscriptionService().initialize();
 
-  WindowOptions windowOptions = const WindowOptions(
-    size: Size(
-      650,
-      800,
-    ), // Standardized vertical size
-    minimumSize: Size(
-      600,
-      700,
-    ), // Prevents shrinking into overflow territory
-    center: true,
-    title: "Asteroid Racers",
-  );
+  if (isDesktop) {
+    WindowOptions windowOptions = const WindowOptions(
+      size: Size(
+        650,
+        800,
+      ), // Standardized vertical size
+      minimumSize: Size(
+        600,
+        700,
+      ), // Prevents shrinking into overflow territory
+      center: true,
+      title: "Asteroid Racers",
+    );
 
-  windowManager.waitUntilReadyToShow(
-    windowOptions,
-    () async {
-      await windowManager.show();
-      await windowManager.setResizable(
-        true,
-      ); // Allow some resizing, but restricted
-    },
-  );
+    windowManager.waitUntilReadyToShow(
+      windowOptions,
+      () async {
+        await windowManager.show();
+        await windowManager.setResizable(
+          true,
+        ); // Allow some resizing, but restricted
+      },
+    );
+  }
 
   // 2. Mobile Orientation Logic
   if (!kIsWeb &&

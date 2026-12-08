@@ -1,5 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:io'; // To check the platform (Windows, Android, etc.)
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoggerService {
   static final _supabase = Supabase.instance.client;
@@ -16,7 +17,7 @@ class LoggerService {
       final userId = _supabase.auth.currentUser?.id;
 
       // Figure out what device they are playing on
-      final platform = Platform.operatingSystem;
+      final platform = kIsWeb ? 'web' : Platform.operatingSystem;
 
       await _supabase
           .from(
@@ -31,14 +32,14 @@ class LoggerService {
             },
           );
 
-      print(
+      debugPrint(
         "Error securely logged to Supabase.",
       );
     } catch (
       e
     ) {
       // If the logger itself fails, just print it locally so it doesn't crash the app
-      print(
+      debugPrint(
         "CRITICAL: Failed to write to error_log: $e",
       );
     }

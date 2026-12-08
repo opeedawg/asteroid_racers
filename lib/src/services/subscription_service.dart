@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:asteroid_racers/src/services/logger_service.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -16,14 +16,16 @@ class SubscriptionService {
   final String _appleApiKey = 'appl_api_key_placeholder';
   final String _googleApiKey = 'goog_api_key_placeholder';
 
+  bool get _isSupportedPlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   /// Initializes the RevenueCat SDK
   Future<
     void
   >
   initialize() async {
     // 1. Bypass initialization if we are on Web or Desktop!
-    if (!Platform.isAndroid &&
-        !Platform.isIOS) {
+    if (!_isSupportedPlatform) {
       debugPrint(
         'RevenueCat is not supported on this platform. Bypassing init.',
       );
@@ -41,8 +43,7 @@ class SubscriptionService {
       configuration = PurchasesConfiguration(
         _googleApiKey,
       );
-    } else if (Platform.isIOS ||
-        Platform.isMacOS) {
+    } else if (Platform.isIOS) {
       configuration = PurchasesConfiguration(
         _appleApiKey,
       );
@@ -63,6 +64,13 @@ class SubscriptionService {
   fetchOffers(
     BuildContext context,
   ) async {
+    if (!_isSupportedPlatform) {
+      debugPrint(
+        'RevenueCat purchases are not supported on this platform.',
+      );
+      return;
+    }
+
     try {
       Offerings offerings = await Purchases.getOfferings();
 
@@ -178,6 +186,10 @@ class SubscriptionService {
   purchasePackage(
     Package package,
   ) async {
+    if (!_isSupportedPlatform) {
+      return false;
+    }
+
     try {
       // 1. Capture the PurchaseResult
       // Notice the .package named constructor!
@@ -214,6 +226,10 @@ class SubscriptionService {
     bool
   >
   checkPremiumStatus() async {
+    if (!_isSupportedPlatform) {
+      return false;
+    }
+
     try {
       final customerInfo = await Purchases.getCustomerInfo();
       return customerInfo.entitlements.all['premium']?.isActive ??

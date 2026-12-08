@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -64,14 +66,15 @@ class _AuthenticationScreenState
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
+        final userId = Supabase.instance.client.auth.currentUser?.id;
+        if (userId != null &&
+            !kIsWeb &&
+            (Platform.isAndroid || Platform.isIOS)) {
+          await Purchases.logIn(
+            userId,
+          );
+        }
         if (mounted) {
-          final userId = Supabase.instance.client.auth.currentUser?.id;
-          if (userId !=
-              null) {
-            await Purchases.logIn(
-              userId,
-            );
-          }
           // Success! Head to Settings
           Navigator.of(
             context,
